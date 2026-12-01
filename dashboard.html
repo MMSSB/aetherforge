@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>AetherForge — Mythic Card Studio</title>
+
+  <!-- FOUC-prevention Theme Bootstrap -->
+  <script>
+    (function () {
+      var KEY = "aetherforge_theme_v1";
+      var stored = null;
+      try { stored = localStorage.getItem(KEY); } catch (_) {}
+      var mode = (stored === "light" || stored === "dark" || stored === "system") ? stored : "dark";
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.content = mode === "system" ? "light dark" : mode;
+      var isDark = mode === "dark" || (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme-mode", mode);
+    })();
+  </script>
+
+  <!-- 9 Google Fonts for Legendary TCG Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=MedievalSharp&family=Orbitron:wght@600;700;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Rajdhani:wght@600;700&family=Space+Grotesk:wght@500;700&family=Uncial+Antiqua&display=swap"
+    rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body data-page="studio">
+  <div class="app-shell" id="appShell">
+
+    <!-- ==================== FLOATING TOP HEADER ==================== -->
+    <header class="top-header" role="banner">
+      <div class="header-left">
+        <a href="dashboard.html" class="brand-badge" aria-label="AetherForge Home">
+          <span class="brand-emblem" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <defs>
+                <linearGradient id="afGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#8B5CF6" />
+                  <stop offset="100%" stop-color="#06B6D4" />
+                </linearGradient>
+              </defs>
+              <polygon points="16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5" stroke="url(#afGrad)" stroke-width="2.2" fill="rgba(139,92,246,0.16)" />
+              <polygon points="16,7 22,16 16,25 10,16" fill="url(#afGrad)" />
+              <circle cx="16" cy="16" r="2.6" fill="#F8FAFC" />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-title">Aether<span class="brand-accent">Forge</span></span>
+            <span class="brand-tagline">MYTHIC CARD STUDIO</span>
+          </span>
+        </a>
+      </div>
+
+      <!-- Multi-Page Floating Top Pill Navigation -->
+      <nav class="view-pill-nav" aria-label="Workspace Pages">
+        <a href="dashboard.html" class="pill-tab active" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <path d="M9 3v18M3 15h6" />
+          </svg>
+          <span>Card Studio</span>
+        </a>
+
+        <a href="library-asset.html" class="pill-tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 7a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V7z" />
+            <circle cx="9" cy="10" r="1.5" />
+            <path d="M20 15l-4.5-4.5L7 19" />
+          </svg>
+          <span>Assets Vault</span>
+          <span class="pill-badge" id="vaultCountBadge">0</span>
+        </a>
+
+        <a href="my-deck.html" class="pill-tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="6" y="4" width="12" height="16" rx="2" />
+            <path d="M3 8v10a2 2 0 002 2h9" />
+          </svg>
+          <span>My Deck</span>
+          <span class="pill-badge" id="deckCountBadge">0</span>
+        </a>
+      </nav>
+
+      <!-- Header Actions -->
+      <div class="header-actions">
+        <div class="action-group" role="group" aria-label="History">
+          <button type="button" class="icon-btn" id="btnUndo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 14L4 9l5-5" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 20v-7a4 4 0 00-4-4H4" />
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="btnRedo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 14l5-5-5-5" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 20v-7a4 4 0 014-4h12" />
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" class="icon-btn hide-sm" id="btnHeaderUpload" title="Upload Image from Device" aria-label="Upload Image">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn hide-sm" id="btnHeaderUrl" title="Add Image or Background by URL" aria-label="Add Image by URL">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" />
+          </svg>
+        </button>
+
+        <button type="button" class="pill-btn secondary" id="btnSaveDeck" title="Save Card to My Deck">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-8H7v8M7 3v5h8" />
+          </svg>
+          <span class="btn-label">Save</span>
+        </button>
+
+        <button type="button" class="pill-btn primary glow" id="btnExportPng" title="Export High-Res PNG">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          <span class="btn-label">Export PNG</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="btnOpenSettings" title="Studio Settings & Theme" aria-label="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hidden File Inputs -->
+    <input type="file" id="deviceFileInput" accept="image/*" multiple hidden />
+    <input type="file" id="bgFileInput" accept="image/*" hidden />
+
+    <!-- ==================== CARD STUDIO MAIN WORKSPACE ==================== -->
+    <main class="view-section active" id="viewStudio">
+      <div class="studio-workspace">
+
+        <!-- DESKTOP STICKY FLOATING LEFT ICON RAIL -->
+        <aside class="tool-rail" id="desktopToolRail" aria-label="Studio Tools">
+          <button type="button" class="rail-btn active" data-tool="frames" title="Card Frames & Templates">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <rect x="4" y="2.5" width="16" height="19" rx="2.5" />
+              <rect x="7" y="6" width="10" height="8" rx="1" />
+              <path d="M7 17h10" />
+            </svg>
+            <span>Frames</span>
+          </button>
+
+          <button type="button" class="rail-btn" data-tool="backgrounds" title="Backgrounds, Colors & Foil Finish">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 3a9 9 0 010 18V3z" fill="currentColor" opacity="0.25" />
+              <path d="M12 3v18M3 12h18" />
+            </svg>
+            <span>Backgnd</span>
+          </button>
+
+          <button type="button" class="rail-btn" data-tool="assets" title="Assets, VFX & Uploads">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <rect x="3" y="4" width="18" height="16" rx="2.5" />
+              <circle cx="8.5" cy="9.5" r="1.5" />
+              <path d="M21 15l-5-5L6 20" />
+            </svg>
+            <span>Assets</span>
+          </button>
+
+          <button type="button" class="rail-btn" data-tool="text" title="Text & Pro Typography">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6V4h16v2M12 4v16M9 20h6" />
+            </svg>
+            <span>Text</span>
+          </button>
+
+          <button type="button" class="rail-btn" data-tool="icons" title="PowerPoint Shapes & 80+ Vector Icons">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <polygon points="12,2 15.1,8.3 22,9.3 17,14.2 18.2,21 12,17.7 5.8,21 7,14.2 2,9.3 8.9,8.3" />
+            </svg>
+            <span>Shapes</span>
+          </button>
+
+          <button type="button" class="rail-btn" data-tool="photoshop" title="Photoshop FX & Super Crop">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 2v14a2 2 0 002 2h14" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18 22V8a2 2 0 00-2-2H2" />
+            </svg>
+            <span>FX / Crop</span>
+          </button>
+
+          <button type="button" class="rail-btn" data-tool="layers" title="Layers Stack">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <polygon points="12,3 22,8.5 12,14 2,8.5" />
+              <polyline points="2,13.5 12,19 22,13.5" />
+              <polyline points="2,17.5 12,23 22,17.5" />
+            </svg>
+            <span>Layers</span>
+            <span class="rail-count" id="layerCountBadge">0</span>
+          </button>
+
+          <div class="rail-spacer"></div>
+
+          <button type="button" class="rail-btn subtle" id="btnToggleDrawer" title="Collapse/Expand Inspector">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7M18 19l-7-7 7-7" />
+            </svg>
+            <span>Hide</span>
+          </button>
+        </aside>
+
+        <!-- INSPECTOR DRAWER / MOBILE SLIDE-UP SHEET -->
+        <aside class="inspector-drawer" id="studioDrawer" aria-label="Tool Inspector">
+          <div class="sheet-drag-bar" id="sheetDragBar" aria-hidden="true">
+            <span class="sheet-pill"></span>
+          </div>
+
+          <div class="drawer-header">
+            <h2 class="drawer-title" id="drawerTitle">Card Frames &amp; Templates</h2>
+            <button type="button" class="icon-btn sm" id="btnCloseSheet" aria-label="Close panel">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="drawer-body">
+
+            <!-- PANEL 1: FRAMES & ONE-CLICK TEMPLATES -->
+            <section class="tool-panel active" id="panel-frames" data-panel="frames">
+              <div class="inspector-card">
+                <div class="card-row-between">
+                  <span class="card-title">One-Click Card Templates</span>
+                  <span class="tiny-tag">Instant Forge</span>
+                </div>
+                <div class="chip-row" id="templateChipsRow"></div>
+              </div>
+
+              <div class="panel-controls-row">
+                <input type="search" class="text-input" id="frameSearchInput" placeholder="Search mythic frames..." />
+              </div>
+              <div class="chip-row" id="frameCategoryChips"></div>
+
+              <div class="panel-actions-inline">
+                <button type="button" class="mini-btn" id="btnRemoveFrame">Clear Frame</button>
+                <button type="button" class="mini-btn accent" id="btnFitArtToSlot">Snap Art</button>
+                <button type="button" class="mini-btn" id="btnMatchFrameBg" title="Apply built-in background matching current frame">Match BG</button>
+              </div>
+              <div class="asset-grid two-col" id="framesGrid"></div>
+            </section>
+
+            <!-- PANEL 2: BACKGROUNDS, COLORS & HOLOGRAPHIC FINISH -->
+            <section class="tool-panel" id="panel-backgrounds" data-panel="backgrounds">
+              <!-- Upload or URL Background -->
+              <div class="panel-actions-grid">
+                <button type="button" class="pill-btn primary sm" id="btnUploadBg">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+                  </svg>
+                  <span>Upload BG</span>
+                </button>
+                <button type="button" class="pill-btn secondary sm" id="btnUrlBg">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" />
+                  </svg>
+                  <span>BG by URL</span>
+                </button>
+              </div>
+
+              <!-- Background Color & Gradient Studio -->
+              <div class="inspector-card">
+                <div class="card-row-between">
+                  <span class="card-title">Background Color &amp; Gradient</span>
+                  <button type="button" class="link-btn" id="btnClearBgImage">Use Color Only</button>
+                </div>
+
+                <div class="segmented-control four-col" id="bgFillTypeGroup">
+                  <button type="button" class="seg-btn" data-bg-type="none" title="Transparent PNG Background">None</button>
+                  <button type="button" class="seg-btn" data-bg-type="solid">Solid</button>
+                  <button type="button" class="seg-btn active" data-bg-type="linear">Linear</button>
+                  <button type="button" class="seg-btn" data-bg-type="radial">Radial</button>
+                </div>
+
+                <div class="color-triple-grid">
+                  <label class="color-field compact"><span>C1</span><input type="color" id="bgColor1" value="#1E1B4B" /></label>
+                  <label class="color-field compact"><span>C2</span><input type="color" id="bgColor2" value="#0F172A" /></label>
+                  <label class="color-field compact"><span>C3</span><input type="color" id="bgColor3" value="#07080D" /></label>
+                </div>
+
+                <div class="slider-row">
+                  <div class="slider-head"><label for="bgAngleRange">Gradient Angle</label><span class="slider-val" id="bgAngleVal">135°</span></div>
+                  <input type="range" id="bgAngleRange" min="0" max="360" value="135" />
+                </div>
+
+                <!-- Quick Color Swatches -->
+                <div class="swatch-row" id="bgColorSwatches"></div>
+
+                <div class="slider-row">
+                  <div class="slider-head"><label for="bgDimRange">Background Dimmer</label><span class="slider-val" id="bgDimVal">0%</span></div>
+                  <input type="range" id="bgDimRange" min="0" max="80" value="0" />
+                </div>
+
+                <div class="slider-row">
+                  <div class="slider-head"><label for="bgBlurRange">Background Blur</label><span class="slider-val" id="bgBlurVal">0px</span></div>
+                  <input type="range" id="bgBlurRange" min="0" max="20" step="0.5" value="0" />
+                </div>
+
+                <div class="slider-row">
+                  <div class="slider-head"><label for="bgVignetteRange">Edge Vignette</label><span class="slider-val" id="bgVignetteVal">25%</span></div>
+                  <input type="range" id="bgVignetteRange" min="0" max="100" value="25" />
+                </div>
+              </div>
+
+              <!-- Holographic Card Finish & Foil Overlay -->
+              <div class="inspector-card">
+                <div class="card-row-between">
+                  <span class="card-title">Holographic Card Finish</span>
+                  <span class="tiny-tag">Foil FX</span>
+                </div>
+                <select id="cardFinishSelect" class="select-input">
+                  <option value="none">None (Matte)</option>
+                  <option value="astral">Astral Violet Shimmer</option>
+                  <option value="rainbow">Prismatic Rainbow Foil</option>
+                  <option value="gold">Imperial Gold Leaf</option>
+                  <option value="prism">Cyber Prism Grid</option>
+                  <option value="ice">Crystalline Frost Glint</option>
+                  <option value="embers">Volcanic Ember Sparks</option>
+                  <option value="scanlines">Holo Scanlines</option>
+                </select>
+                <div class="slider-row">
+                  <div class="slider-head"><label for="cardFinishOpacity">Foil Intensity</label><span class="slider-val" id="cardFinishOpacityVal">35%</span></div>
+                  <input type="range" id="cardFinishOpacity" min="0" max="100" value="35" />
+                </div>
+              </div>
+
+              <!-- Built-in Frame-Matched Backgrounds -->
+              <div class="field-group">
+                <label class="field-label">Built-In Backgrounds (24+)</label>
+                <input type="search" class="text-input" id="bgSearchInput" placeholder="Search backgrounds..." />
+              </div>
+              <div class="chip-row" id="bgCategoryChips"></div>
+              <div class="asset-grid two-col" id="backgroundsGrid"></div>
+            </section>
+
+            <!-- PANEL 3: ASSETS, VFX & UPLOADS -->
+            <section class="tool-panel" id="panel-assets" data-panel="assets">
+              <div class="panel-actions-grid">
+                <button type="button" class="pill-btn primary sm" id="btnPanelUpload">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+                  </svg>
+                  <span>Upload Image</span>
+                </button>
+                <button type="button" class="pill-btn secondary sm" id="btnPanelUrl">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" />
+                  </svg>
+                  <span>Add by URL</span>
+                </button>
+              </div>
+
+              <div class="segmented-control" role="group" aria-label="Image Placement Mode">
+                <button type="button" class="seg-btn active" data-place-mode="slot" id="placeModeSlot">Artwork Slot</button>
+                <button type="button" class="seg-btn" data-place-mode="layer" id="placeModeLayer">Free Layer</button>
+              </div>
+
+              <input type="search" class="text-input" id="assetSearchInput" placeholder="Search 36+ artworks, VFX, badges..." />
+              <div class="chip-row" id="assetCategoryChips"></div>
+              <div class="asset-grid two-col" id="studioAssetsGrid"></div>
+              <a href="library-asset.html" class="pill-btn secondary full sm">Open Full Assets Vault Page →</a>
+            </section>
+
+            <!-- PANEL 4: TEXT & PRO TYPOGRAPHY -->
+            <section class="tool-panel" id="panel-text" data-panel="text">
+              <button type="button" class="pill-btn primary full" id="btnAddTextLayer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+                </svg>
+                <span>Add Custom Text Layer</span>
+              </button>
+
+              <div class="field-group">
+                <label class="field-label">Quick TCG Presets</label>
+                <div class="preset-chips">
+                  <button type="button" class="mini-btn" data-text-preset="title">Card Title</button>
+                  <button type="button" class="mini-btn" data-text-preset="mana">Mana Cost</button>
+                  <button type="button" class="mini-btn" data-text-preset="type">Type Line</button>
+                  <button type="button" class="mini-btn" data-text-preset="ability">Ability Text</button>
+                  <button type="button" class="mini-btn" data-text-preset="stats">ATK / DEF</button>
+                  <button type="button" class="mini-btn" data-text-preset="flavor">Flavor Quote</button>
+                </div>
+              </div>
+
+              <div class="inspector-card" id="textEditorCard">
+                <div class="empty-hint" id="textEmptyHint">Select a text layer on the canvas or add one above to customize typography.</div>
+
+                <div class="editor-fields" id="textEditorFields" hidden>
+                  <div class="field-group">
+                    <label class="field-label" for="textContentInput">Text Content</label>
+                    <textarea id="textContentInput" class="text-area" rows="3" placeholder="Enter card text..."></textarea>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="fontFamilySelect">Font Family (9 Fonts)</label>
+                    <select id="fontFamilySelect" class="select-input">
+                      <option value="'Cinzel', serif">Cinzel (Mythic Serif)</option>
+                      <option value="'MedievalSharp', cursive">MedievalSharp (Fantasy)</option>
+                      <option value="'Orbitron', sans-serif">Orbitron (Sci-Fi / Cyber)</option>
+                      <option value="'Playfair Display', serif">Playfair Display (Editorial)</option>
+                      <option value="'Space Grotesk', sans-serif">Space Grotesk (Modern)</option>
+                      <option value="'Inter', sans-serif">Inter (Clean UI)</option>
+                      <option value="'Uncial Antiqua', cursive">Uncial Antiqua (Runic)</option>
+                      <option value="'Rajdhani', sans-serif">Rajdhani (Tech Display)</option>
+                      <option value="'Cormorant Garamond', serif">Cormorant Garamond (Lore)</option>
+                    </select>
+                  </div>
+
+                  <div class="slider-row">
+                    <div class="slider-head"><label for="fontSizeRange">Font Size</label><span class="slider-val" id="fontSizeVal">42px</span></div>
+                    <input type="range" id="fontSizeRange" min="14" max="120" value="42" />
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label">PowerPoint Resize Mode</label>
+                    <div class="segmented-control three-col" id="textFitModeGroup">
+                      <button type="button" class="seg-btn active" data-text-fit="wrap" title="Wrap words inside box width">Wrap</button>
+                      <button type="button" class="seg-btn" data-text-fit="autofit" title="Auto-scale font to fit inside box">Auto-Fit</button>
+                      <button type="button" class="seg-btn" data-text-fit="stretch" title="Freeform WordArt stretch to fill box">Stretch</button>
+                    </div>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label">WordArt Style Presets</label>
+                    <div class="chip-row" id="wordArtPresets">
+                      <button type="button" class="filter-chip" data-wordart="gold">Mythic Gold</button>
+                      <button type="button" class="filter-chip" data-wordart="neon">Cyber Neon</button>
+                      <button type="button" class="filter-chip" data-wordart="ember">Inferno</button>
+                      <button type="button" class="filter-chip" data-wordart="frost">Glacial</button>
+                      <button type="button" class="filter-chip" data-wordart="holo">Astral Holo</button>
+                    </div>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label">Style, Case &amp; Alignment</label>
+                    <div class="btn-toolbar wrap">
+                      <button type="button" class="toggle-chip" id="btnTextBold" title="Bold"><strong>B</strong></button>
+                      <button type="button" class="toggle-chip" id="btnTextItalic" title="Italic"><em>I</em></button>
+                      <button type="button" class="toggle-chip" id="btnTextUnderline" title="Underline"><u>U</u></button>
+                      <button type="button" class="toggle-chip" id="btnTextUpper" title="ALL CAPS">AA</button>
+                      <button type="button" class="toggle-chip" id="btnTextBgBox" title="Text Box Fill & Border">Box</button>
+                      <span class="toolbar-sep"></span>
+                      <button type="button" class="toggle-chip" data-align="left" id="btnAlignLeft" title="Align Left">L</button>
+                      <button type="button" class="toggle-chip active" data-align="center" id="btnAlignCenter" title="Align Center">C</button>
+                      <button type="button" class="toggle-chip" data-align="right" id="btnAlignRight" title="Align Right">R</button>
+                      <span class="toolbar-sep"></span>
+                      <button type="button" class="toggle-chip" data-valign="top" title="Vertical Top">⊤</button>
+                      <button type="button" class="toggle-chip active" data-valign="middle" title="Vertical Middle">≡</button>
+                      <button type="button" class="toggle-chip" data-valign="bottom" title="Vertical Bottom">⊥</button>
+                    </div>
+                  </div>
+
+                  <div class="color-pair-grid">
+                    <label class="color-field"><span>Fill Color</span><input type="color" id="textFillColor" value="#F8FAFC" /></label>
+                    <label class="color-field"><span>Gradient 2</span><input type="color" id="textGradColor" value="#06B6D4" /></label>
+                  </div>
+
+                  <label class="switch-row compact-switch">
+                    <span>Enable Gradient Text Fill</span>
+                    <input type="checkbox" id="chkTextGradient" />
+                  </label>
+
+                  <div class="color-pair-grid">
+                    <label class="color-field"><span>Stroke</span><input type="color" id="textStrokeColor" value="#07080D" /></label>
+                    <label class="color-field"><span>Box Fill</span><input type="color" id="textBoxColor" value="#11131C" /></label>
+                  </div>
+
+                  <div class="slider-row">
+                    <div class="slider-head"><label for="textStrokeWidth">Outline / Stroke Width</label><span class="slider-val" id="textStrokeWidthVal">4px</span></div>
+                    <input type="range" id="textStrokeWidth" min="0" max="16" step="0.5" value="4" />
+                  </div>
+
+                  <div class="slider-row">
+                    <div class="slider-head"><label for="textLetterSpacing">Letter Spacing</label><span class="slider-val" id="textLetterSpacingVal">0px</span></div>
+                    <input type="range" id="textLetterSpacing" min="-4" max="20" step="0.5" value="0" />
+                  </div>
+
+                  <div class="slider-row">
+                    <div class="slider-head"><label for="textLineHeight">Line Height</label><span class="slider-val" id="textLineHeightVal">1.2</span></div>
+                    <input type="range" id="textLineHeight" min="0.8" max="2.2" step="0.05" value="1.2" />
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- PANEL 5: POWERPOINT BLOCKS/SHAPES & 80+ VECTOR ICONS -->
+            <section class="tool-panel" id="panel-icons" data-panel="icons">
+              <div class="segmented-control" id="shapeIconTabGroup">
+                <button type="button" class="seg-btn active" data-si-tab="shapes">Blocks &amp; Shapes</button>
+                <button type="button" class="seg-btn" data-si-tab="icons">80+ Icons</button>
+              </div>
+
+              <!-- SUB-PANEL A: POWERPOINT BLOCKS & SHAPES -->
+              <div id="subpanel-shapes" class="subpanel-stack">
+                <div class="inspector-card">
+                  <div class="card-row-between">
+                    <span class="card-title">Shape Style &amp; Colors</span>
+                    <label class="inline-check"><input type="checkbox" id="shapeNoFill" /> Outline Only</label>
+                  </div>
+
+                  <div class="color-pair-grid">
+                    <label class="color-field"><span>Fill 1</span><input type="color" id="shapeFill1" value="#8B5CF6" /></label>
+                    <label class="color-field"><span>Fill 2</span><input type="color" id="shapeFill2" value="#06B6D4" /></label>
+                  </div>
+
+                  <label class="switch-row compact-switch">
+                    <span>Gradient Shape Fill</span>
+                    <input type="checkbox" id="shapeUseGradient" checked />
+                  </label>
+
+                  <div class="color-pair-grid">
+                    <label class="color-field"><span>Border</span><input type="color" id="shapeStrokeColor" value="#F8FAFC" /></label>
+                    <select id="shapeStrokeStyle" class="select-input compact" title="Border Line Style">
+                      <option value="solid">Solid Line</option>
+                      <option value="dashed">Dashed</option>
+                      <option value="dotted">Dotted</option>
+                    </select>
+                  </div>
+
+                  <div class="slider-row">
+                    <div class="slider-head"><label for="shapeStrokeWidth">Border Width</label><span class="slider-val" id="shapeStrokeWidthVal">4px</span></div>
+                    <input type="range" id="shapeStrokeWidth" min="0" max="24" value="4" />
+                  </div>
+
+                  <div class="slider-row">
+                    <div class="slider-head"><label for="shapeRadiusRange">Corner Radius</label><span class="slider-val" id="shapeRadiusVal">20px</span></div>
+                    <input type="range" id="shapeRadiusRange" min="0" max="120" value="20" />
+                  </div>
+                </div>
+
+                <div class="field-label">Click Any Block / Shape to Insert</div>
+                <div class="icons-grid" id="shapesGrid"></div>
+              </div>
+
+              <!-- SUB-PANEL B: 80+ VECTOR ICONS -->
+              <div id="subpanel-icons" class="subpanel-stack" hidden>
+                <div class="panel-controls-row">
+                  <input type="search" class="text-input" id="iconSearchInput" placeholder="Search 80+ mythic icons..." />
+                  <button type="button" class="icon-btn sm" id="btnExpandIconsModal" title="Open Full Icon Browser">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="color-pair-grid">
+                  <label class="color-field"><span>Icon Fill</span><input type="color" id="iconFillPicker" value="#F8FAFC" /></label>
+                  <label class="color-field"><span>Glow Color</span><input type="color" id="iconGlowPicker" value="#06B6D4" /></label>
+                </div>
+
+                <div class="slider-row">
+                  <div class="slider-head"><label for="iconGlowRange">Icon Glow Intensity</label><span class="slider-val" id="iconGlowVal">14px</span></div>
+                  <input type="range" id="iconGlowRange" min="0" max="40" value="14" />
+                </div>
+
+                <div class="chip-row" id="iconCategoryChips"></div>
+                <div class="icons-grid" id="studioIconsGrid"></div>
+              </div>
+            </section>
+
+            <!-- PANEL 6: SUPER ADVANCED CROP/CUT & PHOTOSHOP FX -->
+            <section class="tool-panel" id="panel-photoshop" data-panel="photoshop">
+              <div class="selected-layer-banner" id="fxSelectedBanner">
+                <span class="banner-dot"></span>
+                <span id="fxSelectedName">No layer selected</span>
+              </div>
+
+              <!-- Super Advanced Crop / Cut Studio -->
+              <div class="inspector-card crop-card">
+                <div class="card-row-between">
+                  <span class="card-title">Super Crop &amp; Shape Cut</span>
+                  <button type="button" class="mini-btn accent" id="btnToggleCropMode">Enter Crop</button>
+                </div>
+
+                <div class="crop-studio-controls" id="cropStudioControls" hidden>
+                  <div class="field-group">
+                    <label class="field-label">Aspect Ratio Preset</label>
+                    <div class="chip-row" id="cropRatioChips">
+                      <button type="button" class="filter-chip active" data-crop-ratio="free">Free</button>
+                      <button type="button" class="filter-chip" data-crop-ratio="1">1:1</button>
+                      <button type="button" class="filter-chip" data-crop-ratio="0.714">5:7 Card</button>
+                      <button type="button" class="filter-chip" data-crop-ratio="1.2">Art Slot</button>
+                      <button type="button" class="filter-chip" data-crop-ratio="1.777">16:9</button>
+                      <button type="button" class="filter-chip" data-crop-ratio="0.75">3:4</button>
+                    </div>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label">Cutout Shape</label>
+                    <div class="chip-row" id="cropShapeChips">
+                      <button type="button" class="filter-chip active" data-crop-shape="rect">Rect</button>
+                      <button type="button" class="filter-chip" data-crop-shape="freeform">✂ Freeform Lasso</button>
+                      <button type="button" class="filter-chip" data-crop-shape="rounded">Rounded</button>
+                      <button type="button" class="filter-chip" data-crop-shape="circle">Circle</button>
+                      <button type="button" class="filter-chip" data-crop-shape="diamond">Diamond</button>
+                      <button type="button" class="filter-chip" data-crop-shape="hexagon">Hexagon</button>
+                      <button type="button" class="filter-chip" data-crop-shape="shield">Shield</button>
+                      <button type="button" class="filter-chip" data-crop-shape="star">Star</button>
+                    </div>
+                  </div>
+
+                  <div class="panel-actions-inline" id="freeformCropBar" hidden>
+                    <button type="button" class="mini-btn" id="btnFreeformUndo">Undo Point</button>
+                    <button type="button" class="mini-btn danger" id="btnFreeformClear">Clear Path</button>
+                  </div>
+
+                  <div class="slider-row" id="cropRadiusRow">
+                    <div class="slider-head"><label for="cropCornerRadius">Corner Radius</label><span class="slider-val" id="cropRadiusVal">36px</span></div>
+                    <input type="range" id="cropCornerRadius" min="0" max="180" value="36" />
+                  </div>
+
+                  <div class="panel-actions-inline">
+                    <select id="cropGridSelect" class="select-input compact" title="Crop Grid Overlay">
+                      <option value="thirds">Rule of Thirds</option>
+                      <option value="golden">Golden Ratio</option>
+                      <option value="crosshair">Crosshair</option>
+                      <option value="none">No Grid</option>
+                    </select>
+                    <button type="button" class="mini-btn" id="btnCropRotate90" title="Rotate Layer 90°">↻ 90°</button>
+                    <button type="button" class="mini-btn" id="btnCropCenter" title="Center Crop Box">Center</button>
+                  </div>
+
+                  <div class="crop-dim-pill" id="cropDimReadout">Crop: 400 × 400 px</div>
+
+                  <div class="crop-actions">
+                    <button type="button" class="pill-btn primary sm" id="btnApplyCrop">Apply Cut</button>
+                    <button type="button" class="pill-btn secondary sm" id="btnCancelCrop">Cancel</button>
+                  </div>
+                </div>
+
+                <div class="panel-actions-inline">
+                  <button type="button" class="mini-btn" id="btnRestoreOriginalImg" title="Restore original uncropped image">Restore Original</button>
+                </div>
+              </div>
+
+              <!-- One-Click Filter Presets -->
+              <div class="inspector-card">
+                <span class="card-title">One-Click Pro Filter Presets</span>
+                <div class="chip-row" id="fxPresetChips">
+                  <button type="button" class="filter-chip" data-fx-preset="normal">Normal</button>
+                  <button type="button" class="filter-chip" data-fx-preset="mythic">Mythic Glow</button>
+                  <button type="button" class="filter-chip" data-fx-preset="cyber">Cyberpunk</button>
+                  <button type="button" class="filter-chip" data-fx-preset="gold">Golden Relic</button>
+                  <button type="button" class="filter-chip" data-fx-preset="frost">Frostbite</button>
+                  <button type="button" class="filter-chip" data-fx-preset="crimson">Blood Moon</button>
+                  <button type="button" class="filter-chip" data-fx-preset="noir">Noir</button>
+                  <button type="button" class="filter-chip" data-fx-preset="ethereal">Ethereal</button>
+                </div>
+              </div>
+
+              <!-- Mask, Flip, Blend & Color Tint -->
+              <div class="inspector-card">
+                <div class="btn-toolbar wrap">
+                  <button type="button" class="toggle-chip" id="btnCircleMask" title="Toggle Circular Mask">Circle Mask</button>
+                  <button type="button" class="toggle-chip" id="btnFlipH" title="Flip Horizontal">Flip H</button>
+                  <button type="button" class="toggle-chip" id="btnFlipV" title="Flip Vertical">Flip V</button>
+                </div>
+
+                <div class="field-group mt-xs">
+                  <label class="field-label" for="blendModeSelect">Blend Mode</label>
+                  <select id="blendModeSelect" class="select-input">
+                    <option value="source-over">Normal</option>
+                    <option value="screen">Screen</option>
+                    <option value="multiply">Multiply</option>
+                    <option value="overlay">Overlay</option>
+                    <option value="color-dodge">Color Dodge</option>
+                    <option value="lighten">Lighten</option>
+                    <option value="darken">Darken</option>
+                    <option value="hard-light">Hard Light</option>
+                    <option value="soft-light">Soft Light</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Real-Time Photoshop Adjustment Sliders -->
+              <div class="inspector-card">
+                <div class="card-row-between mb-xs">
+                  <span class="card-title">Fine Adjustments &amp; FX</span>
+                  <button type="button" class="link-btn" id="btnResetFx">Reset FX</button>
+                </div>
+
+                <div class="slider-row">
+                  <div class="slider-head"><label for="fxOpacity">Opacity</label><span class="slider-val" id="fxOpacityVal">100%</span></div>
+                  <input type="range" id="fxOpacity" min="0" max="100" value="100" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head"><label for="fxBrightness">Brightness</label><span class="slider-val" id="fxBrightnessVal">100%</span></div>
+                  <input type="range" id="fxBrightness" min="0" max="200" value="100" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head"><label for="fxContrast">Contrast</label><span class="slider-val" id="fxContrastVal">100%</span></div>
+                  <input type="range" id="fxContrast" min="0" max="200" value="100" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head"><label for="fxSaturation">Saturation</label><span class="slider-val" id="fxSaturationVal">100%</span></div>
+                  <input type="range" id="fxSaturation" min="0" max="200" value="100" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head"><label for="fxHue">Hue Shift</label><span class="slider-val" id="fxHueVal">0°</span></div>
+                  <input type="range" id="fxHue" min="-180" max="180" value="0" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head"><label for="fxSepia">Sepia / Vintage</label><span class="slider-val" id="fxSepiaVal">0%</span></div>
+                  <input type="range" id="fxSepia" min="0" max="100" value="0" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head"><label for="fxGrayscale">Grayscale</label><span class="slider-val" id="fxGrayscaleVal">0%</span></div>
+                  <input type="range" id="fxGrayscale" min="0" max="100" value="0" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head"><label for="fxInvert">Invert</label><span class="slider-val" id="fxInvertVal">0%</span></div>
+                  <input type="range" id="fxInvert" min="0" max="100" value="0" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head"><label for="fxBlur">Blur</label><span class="slider-val" id="fxBlurVal">0px</span></div>
+                  <input type="range" id="fxBlur" min="0" max="20" step="0.5" value="0" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head"><label for="fxShadowBlur">Drop Shadow / Glow</label><span class="slider-val" id="fxShadowBlurVal">0px</span></div>
+                  <input type="range" id="fxShadowBlur" min="0" max="50" value="0" />
+                </div>
+                <label class="color-field mt-xs">
+                  <span>Shadow / Glow Color</span>
+                  <input type="color" id="fxShadowColor" value="#8B5CF6" />
+                </label>
+              </div>
+            </section>
+
+            <!-- PANEL 7: LAYERS STACK (FULL SCENE + PRECISION EDITOR) -->
+            <section class="tool-panel" id="panel-layers" data-panel="layers">
+              <div class="layer-quick-bar">
+                <button type="button" class="mini-btn" id="btnLayerUp" title="Move Layer Up">Up</button>
+                <button type="button" class="mini-btn" id="btnLayerDown" title="Move Layer Down">Down</button>
+                <button type="button" class="mini-btn" id="btnLayerDuplicate" title="Duplicate Layer">Clone</button>
+                <button type="button" class="mini-btn danger" id="btnLayerDelete" title="Delete Layer">Delete</button>
+              </div>
+              <div class="panel-actions-inline">
+                <button type="button" class="mini-btn" id="btnSendBehindFrame">Behind Frame</button>
+                <button type="button" class="mini-btn" id="btnBringFrontFrame">Above Frame</button>
+              </div>
+
+              <!-- Selected Layer Precision Customizer -->
+              <div class="inspector-card" id="layerPrecisionCard" hidden>
+                <div class="card-row-between">
+                  <span class="card-title">Selected Layer Transform</span>
+                  <button type="button" class="link-btn" id="btnLayerOpenEditor">Full Edit →</button>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="layerRenameInput">Layer Name</label>
+                  <input type="text" id="layerRenameInput" class="text-input" placeholder="Rename layer..." />
+                </div>
+                <div class="transform-grid">
+                  <label class="num-field"><span>X</span><input type="number" id="layerPosX" step="1" /></label>
+                  <label class="num-field"><span>Y</span><input type="number" id="layerPosY" step="1" /></label>
+                  <label class="num-field"><span>W</span><input type="number" id="layerSizeW" min="20" step="1" /></label>
+                  <label class="num-field"><span>H</span><input type="number" id="layerSizeH" min="20" step="1" /></label>
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head"><label for="layerRotRange">Rotation</label><span class="slider-val" id="layerRotVal">0°</span></div>
+                  <input type="range" id="layerRotRange" min="-180" max="180" value="0" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head"><label for="layerOpacityQuick">Opacity</label><span class="slider-val" id="layerOpacityQuickVal">100%</span></div>
+                  <input type="range" id="layerOpacityQuick" min="0" max="100" value="100" />
+                </div>
+                <div class="panel-actions-inline">
+                  <button type="button" class="mini-btn" id="btnLayerCenterH">Center H</button>
+                  <button type="button" class="mini-btn" id="btnLayerCenterV">Center V</button>
+                  <button type="button" class="mini-btn" id="btnLayerResetRot">0° Rot</button>
+                </div>
+              </div>
+
+              <!-- All Canvas Layers (Top to Bottom) -->
+              <div class="field-label">Canvas Layers (Click to Select / Edit)</div>
+              <div class="layers-list" id="layersList"></div>
+
+              <!-- Scene Background & Finish Entries so EVERYTHING is visible in Layers -->
+              <div class="field-label mt-xs">Scene Base &amp; Foil Overlay</div>
+              <div class="layers-list" id="layersSceneList"></div>
+            </section>
+
+          </div>
+        </aside>
+
+        <!-- CENTRAL INTERACTIVE CANVAS STAGE -->
+        <section class="canvas-stage" id="canvasStage" aria-label="Interactive Card Canvas">
+          <div class="stage-topbar">
+            <div class="card-name-wrap">
+              <input type="text" id="cardTitleMeta" class="card-name-input" value="Aether Sovereign" aria-label="Card Name" />
+              <span class="canvas-dim-tag">750 × 1050</span>
+              <span class="tiny-tag hide-sm" id="autosaveStatus" title="Automatically saved on every edit">Auto-saved</span>
+            </div>
+
+            <div class="stage-zoom-controls">
+              <button type="button" class="icon-btn xs" id="btnZoomOut" title="Zoom Out" aria-label="Zoom Out">−</button>
+              <input type="range" id="zoomRange" min="50" max="160" value="100" aria-label="Canvas Zoom" />
+              <span class="zoom-readout" id="zoomReadout">100%</span>
+              <button type="button" class="icon-btn xs" id="btnZoomIn" title="Zoom In" aria-label="Zoom In">+</button>
+              <button type="button" class="mini-btn" id="btnZoomFit" title="Fit to Viewport">Fit</button>
+              <button type="button" class="mini-btn active" id="btnSnapToggle" title="Toggle Magnetic Snap Guides">Snap</button>
+            </div>
+          </div>
+
+          <div class="stage-viewport" id="stageViewport">
+            <div class="canvas-frame-shell" id="canvasFrameShell">
+              <canvas id="cardCanvas" width="750" height="1050" aria-label="AetherForge 750 by 1050 Card Canvas"></canvas>
+
+              <!-- INLINE POWERPOINT CANVAS TEXT EDITOR (Double-click any text on canvas!) -->
+              <textarea id="inlineTextEditor" class="inline-text-editor" hidden spellcheck="false" aria-label="Inline Card Text Editor"></textarea>
+
+              <!-- FLOATING PREVIEW CONTEXT EDIT MENU (Appears when selecting any layer on canvas!) -->
+              <div class="canvas-context-menu" id="canvasContextMenu" hidden role="toolbar" aria-label="Selected Layer Quick Edit">
+                <button type="button" class="cctx-btn accent" id="cctxEdit" title="Edit Properties">Edit</button>
+                <button type="button" class="cctx-btn" id="cctxCrop" title="Super Crop / Cut">Crop</button>
+                <button type="button" class="cctx-btn" id="cctxFlip" title="Flip Horizontal">Flip</button>
+                <button type="button" class="cctx-btn" id="cctxBehind" title="Send Behind Frame">Back</button>
+                <button type="button" class="cctx-btn" id="cctxUp" title="Bring Forward">↑</button>
+                <button type="button" class="cctx-btn" id="cctxDup" title="Duplicate">Clone</button>
+                <button type="button" class="cctx-btn" id="cctxLock" title="Lock Layer">Lock</button>
+                <button type="button" class="cctx-btn danger" id="cctxDel" title="Delete Layer">✕</button>
+              </div>
+
+              <!-- Crop Floating HUD -->
+              <div class="crop-floating-hud" id="cropFloatingHud" hidden>
+                <span id="hudCropDims">Crop Mode</span>
+                <button type="button" class="pill-btn primary xs" id="btnHudApplyCrop">Apply Cut</button>
+                <button type="button" class="pill-btn secondary xs" id="btnHudCancelCrop">Cancel</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- MOBILE DRAGGABLE FLOATING BOTTOM DOCK + CONTEXTUAL SUBMENU (< 960px) -->
+          <div class="mobile-dock-wrapper" id="mobileDockWrapper">
+            <div class="mobile-context-bar" id="mobileContextBar" role="toolbar" aria-label="Quick Layer Actions">
+              <button type="button" class="ctx-btn" id="mCtxUpload" title="Upload Image">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" /></svg>
+                <span>Upload</span>
+              </button>
+              <button type="button" class="ctx-btn" id="mCtxLink" title="Add by URL">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" /></svg>
+                <span>Link</span>
+              </button>
+              <button type="button" class="ctx-btn" id="mCtxCrop" title="Crop / Cut">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 2v14a2 2 0 002 2h14M18 22V8a2 2 0 00-2-2H2" /></svg>
+                <span>Crop</span>
+              </button>
+              <button type="button" class="ctx-btn" id="mCtxBold" title="Toggle Bold">
+                <strong style="font-size:14px;line-height:1">B</strong>
+                <span>Bold</span>
+              </button>
+              <button type="button" class="ctx-btn" id="mCtxUp" title="Layer Up">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6" /></svg>
+                <span>Up</span>
+              </button>
+              <button type="button" class="ctx-btn" id="mCtxDup" title="Duplicate">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg>
+                <span>Clone</span>
+              </button>
+              <button type="button" class="ctx-btn danger" id="mCtxDel" title="Delete">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4h8v2M6 6l1 14a2 2 0 002 2h6a2 2 0 002-2l1-14" /></svg>
+                <span>Del</span>
+              </button>
+            </div>
+
+            <div class="mobile-dock" id="mobileDock">
+              <div class="dock-drag-handle" id="mobileDockHandle" title="Drag dock vertically" aria-label="Drag dock vertically">
+                <span class="dock-grip"></span>
+              </div>
+              <div class="dock-tools seven-col">
+                <button type="button" class="dock-btn active" data-mobile-tool="frames">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2.5" width="16" height="19" rx="2.5" /><rect x="7" y="6" width="10" height="8" rx="1" /></svg>
+                  <span>Frames</span>
+                </button>
+                <button type="button" class="dock-btn" data-mobile-tool="backgrounds">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M12 3v18M3 12h18" /></svg>
+                  <span>BG</span>
+                </button>
+                <button type="button" class="dock-btn" data-mobile-tool="assets">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2.5" /><circle cx="8.5" cy="9.5" r="1.5" /><path d="M21 15l-5-5L6 20" /></svg>
+                  <span>Assets</span>
+                </button>
+                <button type="button" class="dock-btn" data-mobile-tool="text">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6V4h16v2M12 4v16M9 20h6" /></svg>
+                  <span>Text</span>
+                </button>
+                <button type="button" class="dock-btn" data-mobile-tool="icons">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12,2 15.1,8.3 22,9.3 17,14.2 18.2,21 12,17.7 5.8,21 7,14.2 2,9.3 8.9,8.3" /></svg>
+                  <span>Icons</span>
+                </button>
+                <button type="button" class="dock-btn" data-mobile-tool="photoshop">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2v14a2 2 0 002 2h14M18 22V8a2 2 0 00-2-2H2" /></svg>
+                  <span>FX</span>
+                </button>
+                <button type="button" class="dock-btn" data-mobile-tool="layers">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12,3 22,8.5 12,14 2,8.5" /><polyline points="2,13.5 12,19 22,13.5" /></svg>
+                  <span>Layers</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: SAVE / RENAME CARD TO MY DECK ==================== -->
+  <dialog class="af-modal" id="modalSaveDeck" closedby="any" aria-labelledby="saveDeckModalTitle">
+    <div class="modal-surface">
+      <div class="modal-header">
+        <div>
+          <h3 id="saveDeckModalTitle">Save Card to My Deck</h3>
+          <p class="modal-sub">Name or rename your forged card before storing it in My Deck.</p>
+        </div>
+        <button type="button" class="icon-btn sm" data-close-modal aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <form id="saveDeckForm" class="modal-body">
+        <div class="field-group">
+          <label class="field-label" for="saveCardNameInput">Card Name</label>
+          <input type="text" id="saveCardNameInput" class="text-input" placeholder="Enter mythic card name..." required />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="saveCardRaritySelect">Rarity / Tag</label>
+          <select id="saveCardRaritySelect" class="select-input">
+            <option value="Mythic">Mythic</option>
+            <option value="Legendary">Legendary</option>
+            <option value="Epic">Epic</option>
+            <option value="Rare">Rare</option>
+            <option value="Spell">Spell</option>
+            <option value="Relic">Relic</option>
+            <option value="Common">Common</option>
+          </select>
+        </div>
+
+        <div class="field-group" id="saveModeRow" hidden>
+          <label class="field-label">Save Action</label>
+          <div class="segmented-control" id="saveDeckModeGroup">
+            <button type="button" class="seg-btn active" data-save-mode="update">Update Existing</button>
+            <button type="button" class="seg-btn" data-save-mode="new">Save as New Copy</button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <a href="my-deck.html" class="pill-btn secondary sm">Open My Deck →</a>
+          <button type="button" class="pill-btn secondary" data-close-modal>Cancel</button>
+          <button type="submit" class="pill-btn primary glow">Save to My Deck</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- ==================== MODAL: ADD IMAGE / BACKGROUND BY URL ==================== -->
+  <dialog class="af-modal" id="modalUrlImport" closedby="any" aria-labelledby="urlModalTitle">
+    <div class="modal-surface">
+      <div class="modal-header">
+        <div>
+          <h3 id="urlModalTitle">Import Image or Background by URL</h3>
+          <p class="modal-sub">Paste any direct PNG, JPG, WebP, or SVG image link.</p>
+        </div>
+        <button type="button" class="icon-btn sm" data-close-modal aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <form id="urlImportForm" class="modal-body">
+        <div class="field-group">
+          <label class="field-label" for="urlImageInput">Image URL</label>
+          <input type="url" id="urlImageInput" class="text-input" placeholder="https://example.com/mythic-artwork.png" required />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="urlAssetName">Asset Name (Optional)</label>
+          <input type="text" id="urlAssetName" class="text-input" placeholder="e.g. Celestial Nebula" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Placement Target</label>
+          <div class="segmented-control four-col" id="urlTargetGroup">
+            <button type="button" class="seg-btn active" data-url-target="slot">Art Slot</button>
+            <button type="button" class="seg-btn" data-url-target="background">Background</button>
+            <button type="button" class="seg-btn" data-url-target="layer">Free Layer</button>
+            <button type="button" class="seg-btn" data-url-target="frame">Frame</button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="pill-btn secondary" data-close-modal>Cancel</button>
+          <button type="submit" class="pill-btn primary glow">Import to Studio</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- ==================== MODAL: FULL VECTOR ICONS BROWSER (80+ ICONS) ==================== -->
+  <dialog class="af-modal wide" id="modalIconBrowser" closedby="any" aria-labelledby="iconModalTitle">
+    <div class="modal-surface">
+      <div class="modal-header">
+        <div>
+          <h3 id="iconModalTitle">Mythic Vector Icons &amp; Emblems (80+)</h3>
+          <p class="modal-sub">Customize fill &amp; arcane glow, then click any emblem to stamp onto your card.</p>
+        </div>
+        <button type="button" class="icon-btn sm" data-close-modal aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-icon-toolbar">
+          <input type="search" class="text-input" id="modalIconSearch" placeholder="Search 80+ emblems..." />
+          <label class="color-field compact"><span>Fill</span><input type="color" id="modalIconFill" value="#F8FAFC" /></label>
+          <label class="color-field compact"><span>Glow</span><input type="color" id="modalIconGlow" value="#06B6D4" /></label>
+        </div>
+        <div class="chip-row" id="modalIconCategories"></div>
+        <div class="icons-grid modal-grid" id="modalIconsGrid"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ==================== MODAL: STUDIO SETTINGS ==================== -->
+  <dialog class="af-modal" id="modalSettings" closedby="any" aria-labelledby="settingsModalTitle">
+    <div class="modal-surface">
+      <div class="modal-header">
+        <div>
+          <h3 id="settingsModalTitle">AetherForge Settings</h3>
+          <p class="modal-sub">Appearance, canvas guides, export quality &amp; local storage.</p>
+        </div>
+        <button type="button" class="icon-btn sm" data-close-modal aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="field-group">
+          <label class="field-label">Color Theme</label>
+          <div class="segmented-control three-col" id="themeSelectorGroup">
+            <button type="button" class="seg-btn" data-theme-choice="dark">Dark</button>
+            <button type="button" class="seg-btn" data-theme-choice="light">Light</button>
+            <button type="button" class="seg-btn" data-theme-choice="system" id="themeSystemBtn">System</button>
+          </div>
+        </div>
+
+        <div class="settings-list">
+          <label class="switch-row">
+            <div>
+              <strong>Magnetic Center Snap Guides</strong>
+              <span>Snap dragged layers to horizontal &amp; vertical canvas centerlines.</span>
+            </div>
+            <input type="checkbox" id="settingSnapGuides" checked />
+          </label>
+
+          <label class="switch-row">
+            <div>
+              <strong>Show Artwork Slot Guide</strong>
+              <span>Display a subtle cyan dashed outline for the active frame's artwork window.</span>
+            </div>
+            <input type="checkbox" id="settingSlotGuide" />
+          </label>
+
+          <div class="switch-row">
+            <div>
+              <strong>PNG Export Resolution</strong>
+              <span>Choose 1× (750×1050) or Ultra-HD 2× (1500×2100).</span>
+            </div>
+            <select id="settingExportScale" class="select-input compact">
+              <option value="2" selected>2× Ultra-HD (1500×2100)</option>
+              <option value="1">1× Standard (750×1050)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="danger-zone">
+          <button type="button" class="mini-btn" id="btnResetCanvas">Reset Canvas</button>
+          <button type="button" class="mini-btn danger" id="btnClearUploads">Clear Custom Assets</button>
+          <button type="button" class="mini-btn danger" id="btnClearDeck">Clear My Deck</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="assets.js"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>
