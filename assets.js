@@ -16,9 +16,11 @@
     if (src.startsWith("data:") || src.startsWith("blob:") || /^https?:\/\//i.test(src)) {
       return src;
     }
-    const isFileProtocol = typeof window !== "undefined" && window.location && window.location.protocol === "file:";
-    const normalized = isFileProtocol && src.startsWith("/assets/") ? src.slice(1) : src;
-    return encodeURI(normalized);
+    // Always resolve /assets/... relative to current directory so GitHub Pages
+    // subpaths (https://user.github.io/repo/dashboard.html), root domains,
+    // localhost, and file:// all load frames & assets cleanly.
+    const relativePath = src.replace(/^\/+/, "");
+    return "./" + relativePath.split("/").map((seg) => encodeURIComponent(seg)).join("/");
   }
 
   /* ==================== 1. CARD FRAMES (/assets/*.png) ==================== */
